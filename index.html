@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1e3a8a">
+
+    <title>Japanese Class Attendance</title>
+    
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header class="header">
+            <div>
+                <h1>Japanese Class Attendance</h1>
+                <p>Manage your daily class attendance</p>
+            </div>
+
+            <div class="date-box">
+                <span>Today's Date</span>
+                <h3 id="today-date">Loading...</h3>
+            </div>
+        </header>
+
+        <section class="summary">
+
+            <div class="summary-card">
+                <p>Total Students</p>
+                <h2 id="total-students">0</h2>
+            </div>
+
+            <div class="summary-card present-card">
+                <p>Present</p>
+                <h2 id="present-count">0</h2>
+            </div>
+
+            <div class="summary-card absent-card">
+                <p>Absent</p>
+                <h2 id="absent-count">0</h2>
+            </div>
+
+        </section>
+
+        <section class="attendance-section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Student Attendance</h2>
+                    <p>Mark each student's attendance below.</p>
+                </div>
+
+                <button id="submit-btn">Submit Attendance</button>
+            </div>
+
+            <div class="student-list" id="student-list"></div>
+
+        </section>
+
+        <section class="history-section">
+
+            <div class="history-heading">
+
+                <h2>Attendance History</h2>
+                <p>Previous attendance records</p>
+
+                <div class="report-controls">
+                    <h3>Complete Attendance Report</h3>
+
+                    <p>
+                        Download all saved attendance records from the beginning.
+                    </p>
+
+                    <button id="export-excel-btn">
+                        Export Excel Report
+                    </button>
+                </div>
+
+                <div class="backup-controls">
+
+                    <p>Data Safety</p>
+
+                    <div class="backup-actions">
+
+                        <button id="backup-btn">
+                            Download Backup
+                        </button>
+
+                        <label for="backup-file" class="restore-label">
+                            Restore Backup
+                        </label>
+
+                        <input
+                            type="file"
+                            id="backup-file"
+                            accept=".json,application/json"
+                            hidden
+                        >
+
+                    </div>
+
+                    <p id="restore-status" class="restore-status">
+                        Backup is optional. Keep a copy somewhere safe.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div id="history-list"></div>
+
+        </section>
+
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/backup.js"></script>
+    <script type="module" src="/src/report.js"></script>
+    <script type="module" src="/src/restore.js"></script>
+
+</body>
+
+</html>
