@@ -2,37 +2,187 @@
 const DB_NAME = "JapaneseAttendanceDB";
 const ATTENDANCE_STORE = "attendance";
 const STUDENT_STORE = "students";
+const DB_VERSION = 4;
 
-const defaultStudents = [
-    { id: 1, name: "Aarav Sharma", active: true },
-    { id: 2, name: "Anjali Verma", active: true },
-    { id: 3, name: "Avinash Ray", active: true },
-    { id: 4, name: "Ishita Patel", active: true },
-    { id: 5, name: "Karan Singh", active: true },
-    { id: 6, name: "Kavya Gupta", active: true },
-    { id: 7, name: "Rahul Kumar", active: true },
-    { id: 8, name: "Riya Sharma", active: true },
-    { id: 9, name: "Sakshi Verma", active: true },
-    { id: 10, name: "Vikram Patel", active: true }
+// Official student names from your shared list
+const studentNames = [
+    "ASAWARI BANDU THAKRE",
+    "ASHLESHA SAGAR DHOPEKAR",
+    "AYUSH ANIL WAGHMARE",
+    "HIMANSHU PRAKASH GAVHALE",
+    "JANVHI GEJRAJ MORASKAR",
+    "KANISHKA KAMALAKAR GANVIR",
+    "KARTIK SANTOSH NAGRE",
+    "MANASVI TUKARAM ZADE",
+    "NIDHI BHASKAR DUDHALKAR",
+    "RATNAMALA SANJAY SHIROLE",
+    "SANIYA SHRINIWAS RANGU",
+    "ATHARVA PRAMODKUMAR JAMBHULKAR",
+    "CHANDANI DILIP MADAVI",
+    "HARSHADA VINOD SATOKAR",
+    "HIMANSHU SUBHASH DHOTE",
+    "PALLAVI CHAKRADHAR DALVI",
+    "ANUSHRI RUKESH DABHEKAR",
+    "AYUSH DILIP SURADKAR",
+    "DIPANSHU NANDKISHOR DERKAR",
+    "ESHVAR SADASHIV KOKARE",
+    "HIMANSHU SANJAY SAYAM",
+    "LOKESH KUMAR CHAVHAN",
+    "ONKAR KRISHNA INGLE",
+    "RAJ PRASHANT MATE",
+    "RUTIKA VIJAY FALKE",
+    "SAMYAK JITENDRA SUDAME",
+    "SANI MANOHARRAO ROHANE",
+    "TAMANNA RAVI RAKSEL",
+    "YAMINI RAHUL DEULKAR",
+    "ANIKET OMPRAKASH ZADE",
+    "ANSHUL YASHWANT KANDHARKAR",
+    "ANUSHKA TEJRAM DATEY",
+    "ATHARVA VISHNU WALKATE",
+    "DIYA SUDHAKAR MESHRAM",
+    "JANAVI ANKUSH MADAVI",
+    "KRISHNA NANDKISHOR KALE",
+    "KRUTIKA CHANDU KATKADE",
+    "KRUTIKA SHIVSAJAN MOHARKAR",
+    "MANALI SANJAY KALPATE",
+    "NITTYA BHASKAR NANNAWAR",
+    "PRAJAKTA BALKRUSHNA GUJAR",
+    "PRASHIL NANDU CHICHMALKAR",
+    "RUCHITA UMESH SAKHARKAR",
+    "RUTUJA DHARMKIRTI SOGE",
+    "SAINATH MAROTRAO DESHMUKH",
+    "SHRAVASTI SHASHIKANT MATEY",
+    "UJWALA VINADHAR ASATKAR",
+    "UMANG SACHIN BHAVASAR",
+    "YOGESH VINANATH KHADE",
+    "BHAVESH RAJU DAHIWALE",
+    "BHAVESH SHARAD PATIL",
+    "GUNJAN ANIL MHAISKAR",
+    "HITESH DEVIDAS DEULKAR",
+    "LAVANYA JAGAN MHASKE",
+    "RIYA BHUSHAN WANKHEDE",
+    "SARTHAK RAJENDRA GANGREDDIWAR",
+    "UTKARSH RAJU CHIDE",
+    "YASH SHRAVAN BELSARE",
+    "YOGINI RAGHUNATH KARPATE",
+    "BHAGYASHREE PRABHAKAR NAGPURE",
+    "KRISH RAM SHENDE",
+    "AKANKASHA AMIT GEDAM",
+    "AMAN SHANKAR BARDE",
+    "CHANDANA SUNIL DONGARE",
+    "DEVYANI AJAY PATIL",
+    "DEVYANI PRAKASH PORATE",
+    "HARSHAL DEVANAND WANKHEDE",
+    "HITESH SHAMRAO KOLHE",
+    "MAHI VIRENDRA BAGDE",
+    "MANISHA KAILASH RATHOD",
+    "MANTHAN NAGANAND WAGHMARE",
+    "MONIKA BABLU RATHOD",
+    "PAWAN SANJAY NERKAR",
+    "PRIYANSHI PARSHURAM WAGHMARE",
+    "RANU NARESH KADU",
+    "SARTHAK DINESH CHUDE",
+    "TANVI SANJU TAMBE",
+    "TAPASYA ZUNJARRAO DESHMUKH",
+    "YAMINI SANJAY RAMTEKE",
+    "RAMESHWAR GANESH SHINDE",
+    "SEJAL ANAND PATEL",
+    "SHUBHAM SANJAY KHOBARWAR",
+    "NINAD SHASHIKANT NAGPURKAR",
+    "PARTH ANAND MIRASHE",
+    "SHEIKH MOHAMMAD KASHIF",
+    "SHRUTI SACHIN RAJANKAR",
+    "THARUP MORESHWAR KURVE",
+    "VANCHITA SHILVARDHAN GANVIR",
+    "GAYATRI PRAKASH WANKHADE",
+    "MAITHILI MAHESH WARGANTIWAR",
+    "MAYURI GOPICHAND RINAYAT",
+    "MRUDUL SANJAYRAO PISE",
+    "SHALINI DODKUJI THUSE",
+    "VISARAM WALTHARE SHRAWAN",
+    "BHAVANA SANJAY SATPUTE",
+    "RUSHIKET KRISHNA HAJARE",
+    "SAMIKSHA KISHOR TEKAM",
+    "DHANESHWARI LAKSHMAN BUDHE",
+    "SAMIKSHA LOKESH SARVE",
+    "SAMTA SIDHARTH MENDHE",
+    "SANSKRUTI RAJESH BHARAMBE",
+    "SHWETA AJAY WAGHMARE",
+    "UTKARSH JITENDRA DUBEY",
+    "YASH PRAMOD CHAPEKAR",
+    "YASH RAJESH BARDE",
+    "OM RAJESH KATORE",
+    "ANSHUL AJAY RANGARI",
+    "DARSHANA ANIL JADHAO",
+    "SUBODH SUDHIR LOKHANDE",
+    "DEVENDRA SUDHIR LANDE",
+    "PARI GAJANAN CHAKKARWAR",
+    "PRATIKSHA RAJESHWAR PILLEWAN",
+    "SHRIKANT PAWADE MAYANK",
+    "VASHISHTH SHARAD KHODE",
+    "GAURAV SHESHRAO PATIL",
+    "SAVIDHAN BABAN DHALE",
+    "SIDDHANT JAYPRAKASH GEDAM",
+    "SUMEDHA SHESHRAO KARDBHJANE",
+    "DIYA HITESH GOKULDAS",
+    "SAKSHI LILADHAR THAWARI",
+    "SHRAWANI VIJAY WATEKAR",
+    "SANGAM DNYANESHWAR JAYBHAYE",
+    "MANJUSHA VISHWANATH BENDE",
+    "DIVYA PRAVIN JAYAJE"
 ];
+
+// Verify the official roster count
+if (studentNames.length !== 124) {
+    throw new Error(
+        `Roster count error: Expected 124 students, found ${studentNames.length}`
+    );
+}
+
+// Automatically sort names alphabetically
+const sortedStudentNames = [...studentNames].sort((a, b) =>
+    a.localeCompare(b, "en", { sensitivity: "base" })
+);
+
+// Create student objects with IDs
+const defaultStudents = sortedStudentNames.map((name, index) => ({
+    id: index + 1,
+    name,
+    active: true
+}));
 
 function openDatabase() {
     return new Promise((resolve, reject) => {
-        const request = indexedDB.open(DB_NAME, 2);
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
 
         request.onupgradeneeded = (event) => {
             const db = event.target.result;
+            const transaction = event.target.transaction;
 
-            if (!db.objectStoreNames.contains(ATTENDANCE_STORE)) {
-                db.createObjectStore(ATTENDANCE_STORE, {
-                    keyPath: "date"
-                });
-            }
+            let studentStore;
+            let attendanceStore;
 
             if (!db.objectStoreNames.contains(STUDENT_STORE)) {
-                const studentStore = db.createObjectStore(STUDENT_STORE, {
+                studentStore = db.createObjectStore(STUDENT_STORE, {
                     keyPath: "id"
                 });
+            } else {
+                studentStore = transaction.objectStore(STUDENT_STORE);
+            }
+
+            if (!db.objectStoreNames.contains(ATTENDANCE_STORE)) {
+                attendanceStore = db.createObjectStore(ATTENDANCE_STORE, {
+                    keyPath: "date"
+                });
+            } else {
+                attendanceStore = transaction.objectStore(ATTENDANCE_STORE);
+            }
+
+            // Remove old testing students and attendance records
+            // and insert the official 124-student roster.
+            if (event.oldVersion < DB_VERSION) {
+                studentStore.clear();
+                attendanceStore.clear();
 
                 defaultStudents.forEach(student => {
                     studentStore.put(student);
@@ -249,18 +399,14 @@ export async function restoreBackupData(backupStudents, records) {
 
                     if (sameId) {
                         if (sameId.name.trim().toLowerCase() !== name) {
-                            throw new Error(
-                                `Student ID conflict: ${student.name}`
-                            );
+                            throw new Error(`Student ID conflict: ${student.name}`);
                         }
 
                         continue;
                     }
 
                     if (sameName) {
-                        throw new Error(
-                            `Student name conflict: ${student.name}`
-                        );
+                        throw new Error(`Student name conflict: ${student.name}`);
                     }
 
                     const newStudent = {

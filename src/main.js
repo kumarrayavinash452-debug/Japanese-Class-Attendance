@@ -9,22 +9,7 @@ import {
     addStudent
 } from "./database.js";
 
-// Original 11 students, retained for older attendance history.
-const originalStudents = [
-    { id: 1, name: "Aarav Sharma" },
-    { id: 2, name: "Anjali Verma" },
-    { id: 3, name: "Avinash Ray" },
-    { id: 4, name: "Ishita Patel" },
-    { id: 5, name: "Karan Singh" },
-    { id: 6, name: "Kavya Gupta" },
-    { id: 7, name: "Rahul Kumar" },
-    { id: 8, name: "Riya Sharma" },
-    { id: 9, name: "Sakshi Verma" },
-    { id: 10, name: "Vikram Patel" },
-    { id: 11, name: "Vikram rao" }
-];
-
-// Other modules use this live student list for backup and reports.
+// Live student list used by backup and report modules
 export let students = [];
 
 let attendance = {};
@@ -135,7 +120,8 @@ function createStudentManagement() {
 
             nameInput.value = "";
 
-            status.textContent = `${newStudent.name} added successfully!`;
+            status.textContent =
+                `${newStudent.name} added successfully!`;
 
         } catch (error) {
             status.textContent =
@@ -299,9 +285,8 @@ async function renderHistory() {
                 monthRecords.forEach(record => {
                     const recordAttendance = record.attendance || {};
 
-                    // Old records use the original 11-student list.
-                    // New records use their saved student snapshot.
-                    const recordStudents = record.students || originalStudents;
+                    // Each attendance record uses its saved student snapshot
+                    const recordStudents = record.students || [];
 
                     const presentCount = Object.values(recordAttendance)
                         .filter(status => status === "P").length;
@@ -505,18 +490,7 @@ document.getElementById("submit-btn").addEventListener(
 
 async function startApp() {
     try {
-        let databaseStudents = await getAllStudents();
-
-        // Preserve the extra original student from the old main.js.
-        const hasVikramRao = databaseStudents.some(
-            student => student.id === 11 ||
-                student.name.toLowerCase() === "vikram rao"
-        );
-
-        if (!hasVikramRao) {
-            await addStudent("Vikram rao");
-            databaseStudents = await getAllStudents();
-        }
+        const databaseStudents = await getAllStudents();
 
         students = databaseStudents.filter(
             student => student.active !== false
@@ -545,12 +519,14 @@ async function startApp() {
 
 startApp();
 
+// =====================================
+// REGISTER SERVICE WORKER
+// =====================================
 
-// Register Service Worker
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
         navigator.serviceWorker
-            .register("/service-worker.js")
+            .register("./service-worker.js")
             .then(() => {
                 console.log("Service Worker registered successfully!");
             })
