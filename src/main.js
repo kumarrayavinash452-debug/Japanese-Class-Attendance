@@ -9,13 +9,20 @@ import {
     addStudent
 } from "./database.js";
 
-// Live student list used by backup and report modules
+// =====================================
+// STUDENT AND ATTENDANCE DATA
+// =====================================
+
 export let students = [];
 
 let attendance = {};
 
 const studentList = document.getElementById("student-list");
 const historyList = document.getElementById("history-list");
+
+// =====================================
+// DATE FUNCTIONS
+// =====================================
 
 function getTodayDate() {
     const today = new Date();
@@ -56,14 +63,80 @@ function formatHistoryMonth(dateString) {
 }
 
 // =====================================
+// SOFT MECHANICAL TICK SOUND
+// =====================================
+
+let audioContext;
+
+function playTapSound() {
+    try {
+        if (!audioContext) {
+            const AudioContextClass =
+                window.AudioContext || window.webkitAudioContext;
+
+            audioContext = new AudioContextClass();
+        }
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
+
+        const now = audioContext.currentTime;
+
+        const bufferSize =
+            Math.floor(audioContext.sampleRate * 0.035);
+
+        const buffer = audioContext.createBuffer(
+            1,
+            bufferSize,
+            audioContext.sampleRate
+        );
+
+        const data = buffer.getChannelData(0);
+
+        for (let i = 0; i < bufferSize; i++) {
+            const fade = 1 - i / bufferSize;
+
+            data[i] =
+                (Math.random() * 2 - 1) *
+                Math.pow(fade, 3);
+        }
+
+        const source = audioContext.createBufferSource();
+        const gain = audioContext.createGain();
+
+        source.buffer = buffer;
+
+        gain.gain.setValueAtTime(0.22, now);
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            now + 0.035
+        );
+
+        source.connect(gain);
+        gain.connect(audioContext.destination);
+
+        source.start(now);
+
+    } catch (error) {
+        console.error("Sound error:", error);
+    }
+}
+
+// =====================================
 // ADD STUDENT INTERFACE
 // =====================================
 
 function createStudentManagement() {
-    const attendanceSection = document.querySelector(".attendance-section");
-    const sectionHeader = attendanceSection.querySelector(".section-header");
+    const attendanceSection =
+        document.querySelector(".attendance-section");
+
+    const sectionHeader =
+        attendanceSection.querySelector(".section-header");
 
     const panel = document.createElement("div");
+
     panel.className = "student-management";
 
     panel.innerHTML = `
@@ -126,6 +199,7 @@ function createStudentManagement() {
         } catch (error) {
             status.textContent =
                 error.message || "Could not add student.";
+
         } finally {
             addButton.disabled = false;
             addButton.textContent = "Add Student";
@@ -157,12 +231,14 @@ function renderStudents() {
 
             <div class="attendance-buttons">
                 <button
+                    type="button"
                     class="present-btn"
                     data-id="${student.id}">
                     P
                 </button>
 
                 <button
+                    type="button"
                     class="absent-btn"
                     data-id="${student.id}">
                     A
@@ -170,8 +246,11 @@ function renderStudents() {
             </div>
         `;
 
-        row.querySelector(".student-number").textContent = student.id;
-        row.querySelector(".student-name").textContent = student.name;
+        row.querySelector(".student-number").textContent =
+            student.id;
+
+        row.querySelector(".student-name").textContent =
+            student.name;
 
         studentList.appendChild(row);
 
@@ -238,8 +317,10 @@ async function renderHistory() {
 
         if (records.length === 0) {
             historyList.className = "history-empty";
+
             historyList.textContent =
                 "No attendance records available yet.";
+
             return;
         }
 
@@ -264,37 +345,52 @@ async function renderHistory() {
         Object.entries(monthlyRecords).forEach(
             ([monthKey, monthRecords]) => {
 
-                const monthSection = document.createElement("div");
+                const monthSection =
+                    document.createElement("div");
+
                 monthSection.className = "history-month";
 
-                const monthHeading = document.createElement("div");
+                const monthHeading =
+                    document.createElement("div");
+
                 monthHeading.className = "month-heading";
 
-                const monthTitle = document.createElement("h3");
+                const monthTitle =
+                    document.createElement("h3");
+
                 monthTitle.textContent =
                     formatHistoryMonth(monthKey + "-01");
 
-                const recordBadge = document.createElement("span");
+                const recordBadge =
+                    document.createElement("span");
+
                 recordBadge.className = "record-badge";
+
                 recordBadge.textContent =
                     `${monthRecords.length} Records`;
 
                 monthHeading.append(monthTitle, recordBadge);
+
                 monthSection.appendChild(monthHeading);
 
                 monthRecords.forEach(record => {
-                    const recordAttendance = record.attendance || {};
+                    const recordAttendance =
+                        record.attendance || {};
 
-                    // Each attendance record uses its saved student snapshot
-                    const recordStudents = record.students || [];
+                    const recordStudents =
+                        record.students || [];
 
-                    const presentCount = Object.values(recordAttendance)
-                        .filter(status => status === "P").length;
+                    const presentCount =
+                        Object.values(recordAttendance)
+                            .filter(status => status === "P").length;
 
-                    const absentCount = Object.values(recordAttendance)
-                        .filter(status => status === "A").length;
+                    const absentCount =
+                        Object.values(recordAttendance)
+                            .filter(status => status === "A").length;
 
-                    const markedCount = presentCount + absentCount;
+                    const markedCount =
+                        presentCount + absentCount;
+
                     const total = recordStudents.length;
 
                     const presentWidth = total > 0
@@ -305,51 +401,89 @@ async function renderHistory() {
                         ? (absentCount / total) * 100
                         : 0;
 
-                    const card = document.createElement("div");
+                    const card =
+                        document.createElement("div");
+
                     card.className = "history-card";
 
-                    const dateHeading = document.createElement("h3");
+                    const dateHeading =
+                        document.createElement("h3");
+
                     dateHeading.className = "history-date";
+
                     dateHeading.textContent =
                         formatHistoryDate(record.date);
 
-                    const counts = document.createElement("div");
+                    const counts =
+                        document.createElement("div");
+
                     counts.className = "history-counts";
 
-                    const presentText = document.createElement("span");
-                    presentText.className = "history-present";
-                    presentText.textContent = `${presentCount} Present`;
+                    const presentText =
+                        document.createElement("span");
 
-                    const absentText = document.createElement("span");
+                    presentText.className = "history-present";
+
+                    presentText.textContent =
+                        `${presentCount} Present`;
+
+                    const absentText =
+                        document.createElement("span");
+
                     absentText.className = "history-absent";
-                    absentText.textContent = `${absentCount} Absent`;
+
+                    absentText.textContent =
+                        `${absentCount} Absent`;
 
                     counts.append(presentText, absentText);
 
-                    const progress = document.createElement("div");
+                    const progress =
+                        document.createElement("div");
+
                     progress.className = "history-progress";
 
-                    const presentBar = document.createElement("div");
-                    presentBar.className = "history-progress-present";
-                    presentBar.style.width = `${presentWidth}%`;
+                    const presentBar =
+                        document.createElement("div");
 
-                    const absentBar = document.createElement("div");
-                    absentBar.className = "history-progress-absent";
-                    absentBar.style.width = `${absentWidth}%`;
+                    presentBar.className =
+                        "history-progress-present";
+
+                    presentBar.style.width =
+                        `${presentWidth}%`;
+
+                    const absentBar =
+                        document.createElement("div");
+
+                    absentBar.className =
+                        "history-progress-absent";
+
+                    absentBar.style.width =
+                        `${absentWidth}%`;
 
                     progress.append(presentBar, absentBar);
 
-                    const totalText = document.createElement("p");
+                    const totalText =
+                        document.createElement("p");
+
                     totalText.className = "history-total";
+
                     totalText.textContent =
                         `${markedCount} marked out of ${total} students`;
 
-                    const toggleButton = document.createElement("button");
-                    toggleButton.className = "history-toggle";
-                    toggleButton.textContent = "View Student Details ↓";
+                    const toggleButton =
+                        document.createElement("button");
 
-                    const details = document.createElement("div");
+                    toggleButton.type = "button";
+                    toggleButton.className = "history-toggle";
+
+                    toggleButton.textContent =
+                        "View Student Details ↓";
+
+                    const details =
+                        document.createElement("div");
+
                     details.className = "history-details";
+
                     details.hidden = true;
 
                     toggleButton.addEventListener("click", () => {
@@ -361,14 +495,22 @@ async function renderHistory() {
 
                         if (!details.dataset.loaded) {
                             recordStudents.forEach(student => {
-                                const studentRow = document.createElement("div");
-                                studentRow.className = "history-student-row";
+                                const studentRow =
+                                    document.createElement("div");
 
-                                const name = document.createElement("span");
+                                studentRow.className =
+                                    "history-student-row";
+
+                                const name =
+                                    document.createElement("span");
+
                                 name.textContent = student.name;
 
-                                const result = document.createElement("strong");
-                                const status = recordAttendance[student.id];
+                                const result =
+                                    document.createElement("strong");
+
+                                const status =
+                                    recordAttendance[student.id];
 
                                 result.textContent =
                                     status === "P"
@@ -385,6 +527,7 @@ async function renderHistory() {
                                             : "";
 
                                 studentRow.append(name, result);
+
                                 details.appendChild(studentRow);
                             });
 
@@ -412,16 +555,25 @@ async function renderHistory() {
         console.error("History loading error:", error);
 
         historyList.className = "history-empty";
+
         historyList.textContent =
             "Unable to load attendance history.";
     }
 }
 
 // =====================================
+// FAST ATTENDANCE SAVING
+// =====================================
+
+let saveQueue = Promise.resolve();
+
+let historyRefreshTimer;
+
+// =====================================
 // HANDLE ATTENDANCE BUTTON CLICKS
 // =====================================
 
-studentList.addEventListener("click", async (event) => {
+studentList.addEventListener("click", (event) => {
     const button = event.target.closest("button");
 
     if (!button) return;
@@ -432,36 +584,62 @@ studentList.addEventListener("click", async (event) => {
         return;
     }
 
+    let newStatus;
+
     if (button.classList.contains("present-btn")) {
-        attendance[studentId] = "P";
+        newStatus = "P";
+
     } else if (button.classList.contains("absent-btn")) {
-        attendance[studentId] = "A";
+        newStatus = "A";
+
     } else {
         return;
     }
 
+    // Update UI immediately
+    attendance[studentId] = newStatus;
+
     updateButtonStyles(studentId);
     updateCounts();
 
-    try {
-        const rosterSnapshot = students.map(student => ({
-            id: student.id,
-            name: student.name
-        }));
+    // Play soft tick sound
+    playTapSound();
 
-        await saveAttendance(todayDate, attendance, rosterSnapshot);
+    // Take separate snapshots
+    const attendanceSnapshot = { ...attendance };
 
+    const rosterSnapshot = students.map(student => ({
+        id: student.id,
+        name: student.name
+    }));
+
+    // Save in background, in sequence
+    saveQueue = saveQueue
+        .then(() => {
+            return saveAttendance(
+                todayDate,
+                attendanceSnapshot,
+                rosterSnapshot
+            );
+        })
+        .catch(error => {
+            console.error(
+                "Could not save attendance:",
+                error
+            );
+
+            alert(
+                "Attendance could not be saved. Please try again."
+            );
+        });
+
+    // Refresh history after clicks settle
+    clearTimeout(historyRefreshTimer);
+
+    historyRefreshTimer = setTimeout(async () => {
+        await saveQueue;
         await renderHistory();
-
-        console.log("Attendance saved successfully!");
-
-    } catch (error) {
-        console.error("Could not save attendance:", error);
-
-        alert(
-            "Attendance could not be saved. Please try again."
-        );
-    }
+    }, 350);
 });
 
 // =====================================
@@ -477,6 +655,7 @@ document.getElementById("submit-btn").addEventListener(
             alert(
                 "Please mark attendance for every student."
             );
+
             return;
         }
 
@@ -503,7 +682,9 @@ async function startApp() {
         attendance = await getAttendance(todayDate);
 
         createStudentManagement();
+
         renderStudents();
+
         updateCounts();
 
         await renderHistory();
@@ -517,6 +698,7 @@ async function startApp() {
     }
 }
 
+// Start application
 startApp();
 
 // =====================================
@@ -528,10 +710,15 @@ if ("serviceWorker" in navigator) {
         navigator.serviceWorker
             .register("./service-worker.js")
             .then(() => {
-                console.log("Service Worker registered successfully!");
+                console.log(
+                    "Service Worker registered successfully!"
+                );
             })
             .catch((error) => {
-                console.error("Service Worker registration failed:", error);
+                console.error(
+                    "Service Worker registration failed:",
+                    error
+                );
             });
     });
 }

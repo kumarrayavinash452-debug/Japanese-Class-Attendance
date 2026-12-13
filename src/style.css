@@ -644,3 +644,41 @@ body {
         width: 100%;
     }
 }
+
+/* Improved attendance buttons */
+
+.student-row {
+    gap: 8px;
+}
+
+.student-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.attendance-buttons {
+    flex-shrink: 0;
+    transform: translateX(-12px);
+    gap: 8px;
+}
+
+.attendance-buttons button {
+    width: 76px;
+    height: 42px;
+    border-radius: 8px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 600px) {
+    .attendance-buttons {
+        transform: translateX(-8px);
+        gap: 7px;
+    }
+
+    .attendance-buttons button {
+        width: 68px;
+        height: 44px;
+        font-size: 14px;
+    }
+}
