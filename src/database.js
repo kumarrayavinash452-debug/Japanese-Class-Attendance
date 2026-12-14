@@ -2,9 +2,9 @@
 const DB_NAME = "JapaneseAttendanceDB";
 const ATTENDANCE_STORE = "attendance";
 const STUDENT_STORE = "students";
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
-// Official student names from your shared list
+// Official student names
 const studentNames = [
     "ASAWARI BANDU THAKRE",
     "ASHLESHA SAGAR DHOPEKAR",
@@ -132,24 +132,163 @@ const studentNames = [
     "DIVYA PRAVIN JAYAJE"
 ];
 
-// Verify the official roster count
+// Official Branch and Section mapping
+const studentDetails = {
+    "ASAWARI BANDU THAKRE": { branch: "CSE", section: "D" },
+    "ASHLESHA SAGAR DHOPEKAR": { branch: "CSE", section: "A" },
+    "AYUSH ANIL WAGHMARE": { branch: "AIML", section: "A" },
+    "HIMANSHU PRAKASH GAVHALE": { branch: "IT", section: "A" },
+    "JANVHI GEJRAJ MORASKAR": { branch: "CSE", section: "A" },
+    "KANISHKA KAMALAKAR GANVIR": { branch: "AIML", section: "A" },
+    "KARTIK SANTOSH NAGRE": { branch: "IT", section: "A" },
+    "MANASVI TUKARAM ZADE": { branch: "CSE", section: "A" },
+    "NIDHI BHASKAR DUDHALKAR": { branch: "AIML", section: "A" },
+    "RATNAMALA SANJAY SHIROLE": { branch: "CSE", section: "A" },
+    "SANIYA SHRINIWAS RANGU": { branch: "CSE", section: "A" },
+    "ATHARVA PRAMODKUMAR JAMBHULKAR": { branch: "CSE", section: "B" },
+    "CHANDANI DILIP MADAVI": { branch: "AIML", section: "B" },
+    "HARSHADA VINOD SATOKAR": { branch: "IT", section: "B" },
+    "HIMANSHU SUBHASH DHOTE": { branch: "CSE", section: "B" },
+    "PALLAVI CHAKRADHAR DALVI": { branch: "CSE", section: "B" },
+    "ANUSHRI RUKESH DABHEKAR": { branch: "DS", section: "C" },
+    "AYUSH DILIP SURADKAR": { branch: "CSE", section: "C" },
+    "DIPANSHU NANDKISHOR DERKAR": { branch: "CSE", section: "C" },
+    "ESHVAR SADASHIV KOKARE": { branch: "CSE", section: "C" },
+    "HIMANSHU SANJAY SAYAM": { branch: "CSE", section: "C" },
+    "LOKESH KUMAR CHAVHAN": { branch: "CSE", section: "C" },
+    "ONKAR KRISHNA INGLE": { branch: "CSE", section: "C" },
+    "RAJ PRASHANT MATE": { branch: "CSE", section: "C" },
+    "RUTIKA VIJAY FALKE": { branch: "CSE", section: "C" },
+    "SAMYAK JITENDRA SUDAME": { branch: "CSE", section: "C" },
+    "SANI MANOHARRAO ROHANE": { branch: "CSE", section: "C" },
+    "TAMANNA RAVI RAKSEL": { branch: "CSE", section: "C" },
+    "YAMINI RAHUL DEULKAR": { branch: "CSE", section: "C" },
+    "ANIKET OMPRAKASH ZADE": { branch: "CSE", section: "D" },
+    "ANSHUL YASHWANT KANDHARKAR": { branch: "IT", section: "D" },
+    "ANUSHKA TEJRAM DATEY": { branch: "CSE", section: "D" },
+    "ATHARVA VISHNU WALKATE": { branch: "IT", section: "D" },
+    "DIYA SUDHAKAR MESHRAM": { branch: "IT", section: "D" },
+    "JANAVI ANKUSH MADAVI": { branch: "CSE", section: "D" },
+    "KRISHNA NANDKISHOR KALE": { branch: "CSE", section: "D" },
+    "KRUTIKA CHANDU KATKADE": { branch: "CSE", section: "D" },
+    "KRUTIKA SHIVSAJAN MOHARKAR": { branch: "CSE", section: "D" },
+    "MANALI SANJAY KALPATE": { branch: "CSE", section: "D" },
+    "NITTYA BHASKAR NANNAWAR": { branch: "CSE", section: "D" },
+    "PRAJAKTA BALKRUSHNA GUJAR": { branch: "CSE", section: "D" },
+    "PRASHIL NANDU CHICHMALKAR": { branch: "IT", section: "D" },
+    "RUCHITA UMESH SAKHARKAR": { branch: "DS", section: "D" },
+    "RUTUJA DHARMKIRTI SOGE": { branch: "CSE", section: "D" },
+    "SAINATH MAROTRAO DESHMUKH": { branch: "CSE", section: "D" },
+    "SHRAVASTI SHASHIKANT MATEY": { branch: "CSE", section: "D" },
+    "UJWALA VINADHAR ASATKAR": { branch: "CSE", section: "D" },
+    "UMANG SACHIN BHAVASAR": { branch: "IT", section: "D" },
+    "YOGESH VINANATH KHADE": { branch: "CSE", section: "D" },
+    "BHAVESH RAJU DAHIWALE": { branch: "DS", section: "E" },
+    "BHAVESH SHARAD PATIL": { branch: "DS", section: "E" },
+    "GUNJAN ANIL MHAISKAR": { branch: "DS", section: "E" },
+    "HITESH DEVIDAS DEULKAR": { branch: "IT", section: "E" },
+    "LAVANYA JAGAN MHASKE": { branch: "DS", section: "E" },
+    "RIYA BHUSHAN WANKHEDE": { branch: "DS", section: "E" },
+    "SARTHAK RAJENDRA GANGREDDIWAR": { branch: "CSE", section: "E" },
+    "UTKARSH RAJU CHIDE": { branch: "CSE", section: "E" },
+    "YASH SHRAVAN BELSARE": { branch: "CSE", section: "E" },
+    "YOGINI RAGHUNATH KARPATE": { branch: "CSE", section: "E" },
+    "BHAGYASHREE PRABHAKAR NAGPURE": { branch: "DS", section: "F" },
+    "KRISH RAM SHENDE": { branch: "CSE", section: "F" },
+    "AKANKASHA AMIT GEDAM": { branch: "DS", section: "G" },
+    "AMAN SHANKAR BARDE": { branch: "IT", section: "G" },
+    "CHANDANA SUNIL DONGARE": { branch: "DS", section: "G" },
+    "DEVYANI AJAY PATIL": { branch: "CSE", section: "G" },
+    "DEVYANI PRAKASH PORATE": { branch: "IT", section: "G" },
+    "HARSHAL DEVANAND WANKHEDE": { branch: "IT", section: "G" },
+    "HITESH SHAMRAO KOLHE": { branch: "DS", section: "G" },
+    "MAHI VIRENDRA BAGDE": { branch: "CSE", section: "G" },
+    "MANISHA KAILASH RATHOD": { branch: "IT", section: "G" },
+    "MANTHAN NAGANAND WAGHMARE": { branch: "IT", section: "G" },
+    "MONIKA BABLU RATHOD": { branch: "IT", section: "G" },
+    "PAWAN SANJAY NERKAR": { branch: "IT", section: "G" },
+    "PRIYANSHI PARSHURAM WAGHMARE": { branch: "IT", section: "G" },
+    "RANU NARESH KADU": { branch: "IT", section: "G" },
+    "SARTHAK DINESH CHUDE": { branch: "IT", section: "G" },
+    "TANVI SANJU TAMBE": { branch: "CSE", section: "G" },
+    "TAPASYA ZUNJARRAO DESHMUKH": { branch: "IT", section: "G" },
+    "YAMINI SANJAY RAMTEKE": { branch: "CSE", section: "G" },
+    "RAMESHWAR GANESH SHINDE": { branch: "IT", section: "H" },
+    "SEJAL ANAND PATEL": { branch: "IT", section: "H" },
+    "SHUBHAM SANJAY KHOBARWAR": { branch: "CSE", section: "H" },
+    "NINAD SHASHIKANT NAGPURKAR": { branch: "ME", section: "I" },
+    "PARTH ANAND MIRASHE": { branch: "AE", section: "I" },
+    "SHEIKH MOHAMMAD KASHIF": { branch: "AE", section: "I" },
+    "SHRUTI SACHIN RAJANKAR": { branch: "AE", section: "I" },
+    "THARUP MORESHWAR KURVE": { branch: "AE", section: "I" },
+    "VANCHITA SHILVARDHAN GANVIR": { branch: "AE", section: "I" },
+    "GAYATRI PRAKASH WANKHADE": { branch: "ME", section: "J" },
+    "MAITHILI MAHESH WARGANTIWAR": { branch: "ME", section: "J" },
+    "MAYURI GOPICHAND RINAYAT": { branch: "ME", section: "J" },
+    "MRUDUL SANJAYRAO PISE": { branch: "ME", section: "J" },
+    "SHALINI DODKUJI THUSE": { branch: "ME", section: "J" },
+    "VISARAM WALTHARE SHRAWAN": { branch: "ME", section: "J" },
+    "BHAVANA SANJAY SATPUTE": { branch: "ME", section: "K" },
+    "RUSHIKET KRISHNA HAJARE": { branch: "CE", section: "K" },
+    "SAMIKSHA KISHOR TEKAM": { branch: "CE", section: "K" },
+    "DHANESHWARI LAKSHMAN BUDHE": { branch: "AE", section: "L" },
+    "SAMIKSHA LOKESH SARVE": { branch: "AE", section: "L" },
+    "SAMTA SIDHARTH MENDHE": { branch: "ME", section: "L" },
+    "SANSKRUTI RAJESH BHARAMBE": { branch: "AE", section: "L" },
+    "SHWETA AJAY WAGHMARE": { branch: "ME", section: "L" },
+    "UTKARSH JITENDRA DUBEY": { branch: "ME", section: "L" },
+    "YASH PRAMOD CHAPEKAR": { branch: "ME", section: "L" },
+    "YASH RAJESH BARDE": { branch: "ME", section: "L" },
+    "OM RAJESH KATORE": { branch: "ECE", section: "M" },
+    "ANSHUL AJAY RANGARI": { branch: "EE", section: "N" },
+    "DARSHANA ANIL JADHAO": { branch: "EE", section: "N" },
+    "SUBODH SUDHIR LOKHANDE": { branch: "EE", section: "N" },
+    "DEVENDRA SUDHIR LANDE": { branch: "EE", section: "O" },
+    "PARI GAJANAN CHAKKARWAR": { branch: "ECE", section: "O" },
+    "PRATIKSHA RAJESHWAR PILLEWAN": { branch: "ECE", section: "O" },
+    "SHRIKANT PAWADE MAYANK": { branch: "ECE", section: "O" },
+    "VASHISHTH SHARAD KHODE": { branch: "EE", section: "O" },
+    "GAURAV SHESHRAO PATIL": { branch: "ECE", section: "P" },
+    "SAVIDHAN BABAN DHALE": { branch: "ECE", section: "P" },
+    "SIDDHANT JAYPRAKASH GEDAM": { branch: "ECE", section: "P" },
+    "SUMEDHA SHESHRAO KARDBHJANE": { branch: "ECE", section: "P" },
+    "DIYA HITESH GOKULDAS": { branch: "BT", section: "Q" },
+    "SAKSHI LILADHAR THAWARI": { branch: "BT", section: "Q" },
+    "SHRAWANI VIJAY WATEKAR": { branch: "BT", section: "Q" },
+    "SANGAM DNYANESHWAR JAYBHAYE": { branch: "CSE", section: "C" },
+    "MANJUSHA VISHWANATH BENDE": { branch: "DS", section: "F" },
+    "DIVYA PRAVIN JAYAJE": { branch: "BT", section: "Q" }
+};
+
+// Check official roster count
 if (studentNames.length !== 124) {
     throw new Error(
         `Roster count error: Expected 124 students, found ${studentNames.length}`
     );
 }
 
-// Automatically sort names alphabetically
+// Sort names alphabetically
 const sortedStudentNames = [...studentNames].sort((a, b) =>
     a.localeCompare(b, "en", { sensitivity: "base" })
 );
 
-// Create student objects with IDs
-const defaultStudents = sortedStudentNames.map((name, index) => ({
-    id: index + 1,
-    name,
-    active: true
-}));
+// Create official student objects
+const defaultStudents = sortedStudentNames.map((name, index) => {
+    const normalizedName = name.trim().replace(/\s+/g, " ");
+    const details = studentDetails[normalizedName];
+
+    if (!details) {
+        throw new Error(`Branch/Section not found for: ${name}`);
+    }
+
+    return {
+        id: index + 1,
+        name,
+        branch: details.branch,
+        section: details.section,
+        active: true
+    };
+});
 
 function openDatabase() {
     return new Promise((resolve, reject) => {
@@ -178,8 +317,7 @@ function openDatabase() {
                 attendanceStore = transaction.objectStore(ATTENDANCE_STORE);
             }
 
-            // Remove old testing students and attendance records
-            // and insert the official 124-student roster.
+            // Reset local data when database version changes
             if (event.oldVersion < DB_VERSION) {
                 studentStore.clear();
                 attendanceStore.clear();
@@ -217,7 +355,7 @@ export async function getAllStudents() {
 }
 
 // Add a new student
-export async function addStudent(name) {
+export async function addStudent(name, branch, section) {
     const db = await openDatabase();
 
     return new Promise((resolve, reject) => {
@@ -248,6 +386,8 @@ export async function addStudent(name) {
             newStudent = {
                 id: highestId + 1,
                 name: cleanName,
+                branch: String(branch || "").trim(),
+                section: String(section || "").trim(),
                 active: true
             };
 
@@ -389,36 +529,90 @@ export async function restoreBackupData(backupStudents, records) {
                     ])
                 );
 
-                // Add only missing students
+                // Old backup ID -> current database ID
+                const idMapping = new Map();
+
+                let nextId = existingStudents.reduce(
+                    (max, student) => Math.max(max, student.id),
+                    0
+                ) + 1;
+
+                // Match students by name first
                 for (const student of backupStudents) {
-                    const id = String(student.id);
-                    const name = student.name.trim().toLowerCase();
+                    const oldId = String(student.id);
+                    const cleanName = student.name.trim();
+                    const normalizedName = cleanName.toLowerCase();
 
-                    const sameId = studentsById.get(id);
-                    const sameName = studentsByName.get(name);
+                    const existingByName = studentsByName.get(normalizedName);
 
-                    if (sameId) {
-                        if (sameId.name.trim().toLowerCase() !== name) {
-                            throw new Error(`Student ID conflict: ${student.name}`);
+                    // Student already exists by name
+                    if (existingByName) {
+                        idMapping.set(oldId, existingByName.id);
+
+                        // Fill only missing official Branch/Section
+                        const official = studentDetails[cleanName.toUpperCase()];
+
+                        if (official) {
+                            const updatedStudent = {
+                                ...existingByName,
+                                branch: existingByName.branch || official.branch,
+                                section: existingByName.section || official.section
+                            };
+
+                            if (
+                                updatedStudent.branch !== existingByName.branch ||
+                                updatedStudent.section !== existingByName.section
+                            ) {
+                                studentStore.put(updatedStudent);
+
+                                studentsById.set(
+                                    String(updatedStudent.id),
+                                    updatedStudent
+                                );
+
+                                studentsByName.set(
+                                    normalizedName,
+                                    updatedStudent
+                                );
+                            }
                         }
 
                         continue;
                     }
 
-                    if (sameName) {
-                        throw new Error(`Student name conflict: ${student.name}`);
+                    // Student does not exist by name.
+                    // Use old ID if available, otherwise generate a new ID.
+                    let newId = student.id;
+
+                    if (studentsById.has(String(newId))) {
+                        while (studentsById.has(String(nextId))) {
+                            nextId++;
+                        }
+
+                        newId = nextId;
+                        nextId++;
                     }
 
+                    const official = studentDetails[cleanName.toUpperCase()];
+
                     const newStudent = {
-                        id: student.id,
-                        name: student.name.trim(),
+                        id: newId,
+                        name: cleanName,
+                        branch: String(
+                            student.branch || official?.branch || ""
+                        ).trim(),
+                        section: String(
+                            student.section || official?.section || ""
+                        ).trim(),
                         active: student.active !== false
                     };
 
                     studentStore.add(newStudent);
 
-                    studentsById.set(id, newStudent);
-                    studentsByName.set(name, newStudent);
+                    studentsById.set(String(newId), newStudent);
+                    studentsByName.set(normalizedName, newStudent);
+
+                    idMapping.set(oldId, newId);
                     studentsAdded++;
                 }
 
@@ -433,7 +627,69 @@ export async function restoreBackupData(backupStudents, records) {
                         continue;
                     }
 
-                    attendanceStore.add(record);
+                    // Remap attendance IDs
+                    const restoredAttendance = {};
+
+                    for (const [oldId, status] of Object.entries(
+                        record.attendance
+                    )) {
+                        const newId = idMapping.get(String(oldId));
+
+                        if (newId === undefined) {
+                            throw new Error(
+                                `Could not match attendance student ID: ${oldId}`
+                            );
+                        }
+
+                        restoredAttendance[newId] = status;
+                    }
+
+                    // Restore student snapshots with correct IDs/details
+                    const restoredStudents = Array.isArray(record.students)
+                        ? record.students.map(snapshot => {
+                            const normalizedName = snapshot.name
+                                .trim()
+                                .toLowerCase();
+
+                            const matchedStudent =
+                                studentsByName.get(normalizedName);
+
+                            if (!matchedStudent) {
+                                throw new Error(
+                                    `Could not match student: ${snapshot.name}`
+                                );
+                            }
+
+                            const official =
+                                studentDetails[matchedStudent.name.toUpperCase()];
+
+                            return {
+                                ...snapshot,
+                                id: matchedStudent.id,
+                                name: matchedStudent.name,
+                                branch: String(
+                                    snapshot.branch ||
+                                    matchedStudent.branch ||
+                                    official?.branch ||
+                                    ""
+                                ).trim(),
+                                section: String(
+                                    snapshot.section ||
+                                    matchedStudent.section ||
+                                    official?.section ||
+                                    ""
+                                ).trim()
+                            };
+                        })
+                        : [];
+
+                    const restoredRecord = {
+                        ...record,
+                        attendance: restoredAttendance,
+                        students: restoredStudents
+                    };
+
+                    attendanceStore.add(restoredRecord);
                     existingDates.add(record.date);
                     recordsAdded++;
                 }
@@ -476,12 +732,20 @@ export async function restoreBackupData(backupStudents, records) {
 
         transaction.onerror = () => {
             db.close();
-            reject(failure || transaction.error || new Error("Restore failed."));
+            reject(
+                failure ||
+                transaction.error ||
+                new Error("Restore failed.")
+            );
         };
 
         transaction.onabort = () => {
             db.close();
-            reject(failure || transaction.error || new Error("Restore was cancelled."));
+            reject(
+                failure ||
+                transaction.error ||
+                new Error("Restore was cancelled.")
+            );
         };
     });
 }

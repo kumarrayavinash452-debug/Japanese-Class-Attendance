@@ -1,4 +1,3 @@
-
 import "./style.css";
 
 import {
@@ -129,6 +128,7 @@ function playTapSound() {
 // =====================================
 
 function createStudentManagement() {
+
     const attendanceSection =
         document.querySelector(".attendance-section");
 
@@ -143,6 +143,7 @@ function createStudentManagement() {
         <h3>Add New Student</h3>
 
         <form id="add-student-form" class="student-add-form">
+
             <input
                 type="text"
                 id="new-student-name"
@@ -151,9 +152,45 @@ function createStudentManagement() {
                 required
             >
 
+            <select id="new-student-branch" required>
+                <option value="">Select Branch</option>
+                <option value="CSE">CSE</option>
+                <option value="AIML">AIML</option>
+                <option value="IT">IT</option>
+                <option value="DS">DS</option>
+                <option value="ME">ME</option>
+                <option value="AE">AE</option>
+                <option value="CE">CE</option>
+                <option value="ECE">ECE</option>
+                <option value="EE">EE</option>
+                <option value="BT">BT</option>
+            </select>
+
+            <select id="new-student-section" required>
+                <option value="">Select Section</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+                <option value="F">F</option>
+                <option value="G">G</option>
+                <option value="H">H</option>
+                <option value="I">I</option>
+                <option value="J">J</option>
+                <option value="K">K</option>
+                <option value="L">L</option>
+                <option value="M">M</option>
+                <option value="N">N</option>
+                <option value="O">O</option>
+                <option value="P">P</option>
+                <option value="Q">Q</option>
+            </select>
+
             <button type="submit" id="add-student-btn">
                 Add Student
             </button>
+
         </form>
 
         <p id="add-student-status" role="status"></p>
@@ -162,17 +199,34 @@ function createStudentManagement() {
     sectionHeader.insertAdjacentElement("afterend", panel);
 
     const form = document.getElementById("add-student-form");
-    const nameInput = document.getElementById("new-student-name");
-    const addButton = document.getElementById("add-student-btn");
-    const status = document.getElementById("add-student-status");
+
+    const nameInput =
+        document.getElementById("new-student-name");
+
+    const branchInput =
+        document.getElementById("new-student-branch");
+
+    const sectionInput =
+        document.getElementById("new-student-section");
+
+    const addButton =
+        document.getElementById("add-student-btn");
+
+    const status =
+        document.getElementById("add-student-status");
 
     form.addEventListener("submit", async (event) => {
+
         event.preventDefault();
 
         const name = nameInput.value.trim();
+        const branch = branchInput.value;
+        const section = sectionInput.value;
 
-        if (!name) {
-            status.textContent = "Please enter a student name.";
+        if (!name || !branch || !section) {
+            status.textContent =
+                "Please enter name, branch and section.";
+
             return;
         }
 
@@ -180,7 +234,9 @@ function createStudentManagement() {
         addButton.textContent = "Adding...";
 
         try {
-            const newStudent = await addStudent(name);
+
+            const newStudent =
+                await addStudent(name, branch, section);
 
             students.push(newStudent);
 
@@ -192,15 +248,19 @@ function createStudentManagement() {
             updateCounts();
 
             nameInput.value = "";
+            branchInput.value = "";
+            sectionInput.value = "";
 
             status.textContent =
                 `${newStudent.name} added successfully!`;
 
         } catch (error) {
+
             status.textContent =
                 error.message || "Could not add student.";
 
         } finally {
+
             addButton.disabled = false;
             addButton.textContent = "Add Student";
         }
@@ -212,6 +272,7 @@ function createStudentManagement() {
 // =====================================
 
 function renderStudents() {
+
     studentList.innerHTML = "";
 
     const sortedStudents = [...students].sort((a, b) =>
@@ -219,6 +280,7 @@ function renderStudents() {
     );
 
     sortedStudents.forEach((student) => {
+
         const row = document.createElement("div");
 
         row.className = "student-row";
@@ -263,6 +325,7 @@ function renderStudents() {
 // =====================================
 
 function updateCounts() {
+
     const presentCount = Object.values(attendance)
         .filter(status => status === "P").length;
 
@@ -284,6 +347,7 @@ function updateCounts() {
 // =====================================
 
 function updateButtonStyles(studentId) {
+
     const presentButton = studentList.querySelector(
         `.present-btn[data-id="${studentId}"]`
     );
@@ -310,12 +374,15 @@ function updateButtonStyles(studentId) {
 // =====================================
 
 async function renderHistory() {
+
     historyList.innerHTML = "";
 
     try {
+
         const records = await getAllAttendance();
 
         if (records.length === 0) {
+
             historyList.className = "history-empty";
 
             historyList.textContent =
@@ -333,6 +400,7 @@ async function renderHistory() {
         const monthlyRecords = {};
 
         records.forEach(record => {
+
             const monthKey = record.date.substring(0, 7);
 
             if (!monthlyRecords[monthKey]) {
@@ -374,6 +442,7 @@ async function renderHistory() {
                 monthSection.appendChild(monthHeading);
 
                 monthRecords.forEach(record => {
+
                     const recordAttendance =
                         record.attendance || {};
 
@@ -487,6 +556,7 @@ async function renderHistory() {
                     details.hidden = true;
 
                     toggleButton.addEventListener("click", () => {
+
                         details.hidden = !details.hidden;
 
                         toggleButton.textContent = details.hidden
@@ -494,7 +564,9 @@ async function renderHistory() {
                             : "Hide Student Details ↑";
 
                         if (!details.dataset.loaded) {
+
                             recordStudents.forEach(student => {
+
                                 const studentRow =
                                     document.createElement("div");
 
@@ -552,6 +624,7 @@ async function renderHistory() {
         );
 
     } catch (error) {
+
         console.error("History loading error:", error);
 
         historyList.className = "history-empty";
@@ -574,6 +647,7 @@ let historyRefreshTimer;
 // =====================================
 
 studentList.addEventListener("click", (event) => {
+
     const button = event.target.closest("button");
 
     if (!button) return;
@@ -587,12 +661,15 @@ studentList.addEventListener("click", (event) => {
     let newStatus;
 
     if (button.classList.contains("present-btn")) {
+
         newStatus = "P";
 
     } else if (button.classList.contains("absent-btn")) {
+
         newStatus = "A";
 
     } else {
+
         return;
     }
 
@@ -610,19 +687,24 @@ studentList.addEventListener("click", (event) => {
 
     const rosterSnapshot = students.map(student => ({
         id: student.id,
-        name: student.name
+        name: student.name,
+        branch: student.branch || "",
+        section: student.section || ""
     }));
 
     // Save in background, in sequence
     saveQueue = saveQueue
         .then(() => {
+
             return saveAttendance(
                 todayDate,
                 attendanceSnapshot,
                 rosterSnapshot
             );
+
         })
         .catch(error => {
+
             console.error(
                 "Could not save attendance:",
                 error
@@ -637,8 +719,10 @@ studentList.addEventListener("click", (event) => {
     clearTimeout(historyRefreshTimer);
 
     historyRefreshTimer = setTimeout(async () => {
+
         await saveQueue;
         await renderHistory();
+
     }, 350);
 });
 
@@ -649,9 +733,11 @@ studentList.addEventListener("click", (event) => {
 document.getElementById("submit-btn").addEventListener(
     "click",
     () => {
+
         const markedCount = Object.keys(attendance).length;
 
         if (markedCount !== students.length) {
+
             alert(
                 "Please mark attendance for every student."
             );
@@ -668,7 +754,9 @@ document.getElementById("submit-btn").addEventListener(
 // =====================================
 
 async function startApp() {
+
     try {
+
         const databaseStudents = await getAllStudents();
 
         students = databaseStudents.filter(
@@ -690,6 +778,7 @@ async function startApp() {
         await renderHistory();
 
     } catch (error) {
+
         console.error("Database error:", error);
 
         alert(
@@ -706,15 +795,22 @@ startApp();
 // =====================================
 
 if ("serviceWorker" in navigator) {
+
     window.addEventListener("load", () => {
+
         navigator.serviceWorker
             .register("./service-worker.js")
+
             .then(() => {
+
                 console.log(
                     "Service Worker registered successfully!"
                 );
+
             })
+
             .catch((error) => {
+
                 console.error(
                     "Service Worker registration failed:",
                     error

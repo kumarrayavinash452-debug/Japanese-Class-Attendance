@@ -5,14 +5,21 @@ import { students } from "./main.js";
 const backupButton = document.getElementById("backup-btn");
 
 backupButton.addEventListener("click", async () => {
-
     try {
-
         backupButton.disabled = true;
         backupButton.textContent = "Preparing Backup...";
 
         // Get all saved attendance records
         const records = await getAllAttendance();
+
+        // Preserve complete student details
+        const studentBackup = students.map(student => ({
+            id: student.id,
+            name: student.name,
+            branch: student.branch || "",
+            section: student.section || "",
+            active: student.active
+        }));
 
         // Create complete backup data
         const backupData = {
@@ -20,7 +27,7 @@ backupButton.addEventListener("click", async () => {
             formatVersion: 1,
             exportedAt: new Date().toISOString(),
 
-            students: students,
+            students: studentBackup,
 
             attendanceRecords: records
         };
@@ -62,7 +69,6 @@ backupButton.addEventListener("click", async () => {
         );
 
     } catch (error) {
-
         console.error("Backup error:", error);
 
         alert(
@@ -70,9 +76,7 @@ backupButton.addEventListener("click", async () => {
         );
 
     } finally {
-
         backupButton.disabled = false;
         backupButton.textContent = "Download Backup";
     }
-
 });

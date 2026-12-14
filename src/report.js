@@ -36,7 +36,9 @@ exportButton.addEventListener("click", async () => {
 
             sheet.columns = [
                 { width: 30 },
-                { width: 22 }
+                { width: 22 },
+                { width: 18 },
+                { width: 15 }
             ];
 
             return sheet;
@@ -102,7 +104,7 @@ exportButton.addEventListener("click", async () => {
                 dateRow.number,
                 1,
                 dateRow.number,
-                2
+                4
             );
 
             dateRow.alignment = {
@@ -113,7 +115,9 @@ exportButton.addEventListener("click", async () => {
             // Table headings
             const headerRow = sheet.addRow([
                 "Student Name",
-                "Attendance"
+                "Attendance",
+                "Branch",
+                "Section"
             ]);
 
             headerRow.font = {
@@ -142,7 +146,9 @@ exportButton.addEventListener("click", async () => {
                         ? "Present"
                         : status === "A"
                             ? "Absent"
-                            : "Not Marked"
+                            : "Not Marked",
+                    student.branch || "",
+                    student.section || ""
                 ]);
 
                 row.alignment = {
